@@ -1,0 +1,38 @@
+name: Regression
+
+on:
+  workflow_dispatch:
+    inputs:
+      management_url:
+        description: "Management server URL"
+        required: false
+        default: "http://localhost:7001"
+      mock_http_url:
+        description: "Mock HTTP server URL"
+        required: false
+        default: "http://localhost:7002"
+      marks:
+        description: "pytest marks to run (smoke | regression)"
+        required: false
+        default: "smoke or regression"
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        env:
+          MANAGEMENT_URL: ${{ github.event.inputs.management_url }}
+          MOCK_HTTP_URL: ${{ github.event.inputs.mock_http_url }}
+        run: |
+          pytest -v -m "${{ github.event.inputs.marks }}" tests/
